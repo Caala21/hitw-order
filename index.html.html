@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a1a">
+<title>Hole In The Wall · Murray Hill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --charcoal: #1c1c1c;
+    --charcoal-mid: #252525;
+    --charcoal-light: #2e2e2e;
+    --charcoal-border: #3a3a3a;
+    --deep-red: #8b1a1a;
+    --red-hover: #a82020;
+    --gold: #c9a84c;
+    --gold-light: #e2c97e;
+    --gold-dim: rgba(201,168,76,0.15);
+    --cream: #f5efe4;
+    --text-primary: #f0ece4;
+    --text-secondary: #a89f94;
+    --text-muted: #6b6460;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--charcoal);
+    color: var(--text-primary);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(180deg, var(--charcoal) 0%, rgba(28,28,28,0.97) 100%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--charcoal-border);
+    padding: calc(var(--safe-top) + 14px) 20px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-brand { display: flex; flex-direction: column; }
+  .header-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--gold); letter-spacing: 0.02em;
+  }
+  .header-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1px; }
+  .header-rating {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 20px; padding: 5px 10px;
+  }
+  .rating-star { color: var(--gold); font-size: 13px; }
+  .rating-num { color: var(--gold); font-size: 13px; font-weight: 600; }
+  .rating-count { font-size: 11px; color: var(--text-muted); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; flex-direction: column; min-height: calc(100vh - 60px - var(--safe-top) - 56px); }
+  .screen.active { display: flex; }
+
+  /* ── DIRECT ORDER BANNER ── */
+  .direct-banner {
+    background: linear-gradient(135deg, var(--deep-red) 0%, #6b1212 100%);
+    padding: 11px 20px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+  .banner-icon { font-size: 16px; flex-shrink: 0; }
+  .banner-text { font-size: 12.5px; font-weight: 500; color: #fce8e8; letter-spacing: 0.01em; }
+  .banner-text strong { color: #fff; }
+
+  /* ── MENU TABS ── */
+  .menu-tabs {
+    display: flex; gap: 0;
+    padding: 14px 20px 0;
+    overflow-x: auto; scrollbar-width: none;
+    border-bottom: 1px solid var(--charcoal-border);
+    background: var(--charcoal);
+    position: sticky; top: calc(var(--safe-top) + 62px); z-index: 90;
+  }
+  .menu-tabs::-webkit-scrollbar { display: none; }
+  .menu-tab {
+    flex-shrink: 0; padding: 8px 16px 10px;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--text-muted); background: none; border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .menu-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── MENU CONTENT ── */
+  .menu-content { padding: 0 0 24px; }
+  .category-section { display: none; }
+  .category-section.active { display: block; }
+  .category-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--cream); padding: 22px 20px 4px;
+    letter-spacing: 0.01em;
+  }
+  .category-desc { font-size: 12px; color: var(--text-muted); padding: 0 20px 16px; letter-spacing: 0.02em; }
+
+  /* ── DISH CARDS ── */
+  .dish-list { padding: 0 20px; display: flex; flex-direction: column; gap: 2px; }
+  .dish-card {
+    background: var(--charcoal-mid);
+    border: 1px solid var(--charcoal-border);
+    border-radius: 12px;
+    padding: 14px 14px 14px 16px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    transition: border-color 0.15s, background 0.15s;
+    margin-bottom: 8px;
+  }
+  .dish-card:active { background: var(--charcoal-light); }
+  .dish-info { flex: 1; min-width: 0; }
+  .dish-name { font-size: 14.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; line-height: 1.3; }
+  .dish-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px; }
+  .dish-price { font-size: 14px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .dish-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+  .add-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--deep-red); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #fff; line-height: 1;
+    transition: background 0.15s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .add-btn:active { background: var(--red-hover); transform: scale(0.92); }
+  .qty-control {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .qty-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid var(--charcoal-border); background: var(--charcoal-light);
+    color: var(--text-primary); font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .qty-btn:active { background: var(--charcoal-border); }
+  .qty-num { font-size: 15px; font-weight: 600; color: var(--text-primary); min-width: 18px; text-align: center; }
+
+  /* ── CART BADGE ── */
+  .cart-badge {
+    position: absolute; top: -5px; right: -5px;
+    background: var(--deep-red); color: #fff;
+    font-size: 10px; font-weight: 700;
+    min-width: 16px; height: 16px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 4px;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: var(--charcoal-mid);
+    border-top: 1px solid var(--charcoal-border);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    z-index: 200;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 10px 0 8px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted); transition: color 0.15s;
+    position: relative;
+  }
+  .nav-item.active { color: var(--gold); }
+  .nav-icon { font-size: 20px; line-height: 1; }
+  .nav-label { font-size: 10px; font-weight: 500; margin-top: 3px; letter-spacing: 0.04em; }
+
+  /* ── CART SCREEN ── */
+  .cart-content { padding: 20px; flex: 1; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; font-weight: 700; color: var(--cream);
+    margin-bottom: 20px;
+  }
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 12px; padding: 60px 20px;
+    text-align: center;
+  }
+  .empty-icon { font-size: 48px; opacity: 0.4; }
+  .empty-text { color: var(--text-muted); font-size: 15px; }
+  .empty-cta {
+    background: var(--deep-red); color: #fff;
+    border: none; padding: 12px 28px; border-radius: 100px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    margin-top: 8px; transition: background 0.15s;
+  }
+
+  .cart-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .cart-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--charcoal-mid); border: 1px solid var(--charcoal-border);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 14px; font-weight: 600; }
+  .cart-item-price { font-size: 13px; color: var(--gold); margin-top: 2px; }
+  .cart-item-remove { background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 2px; }
+
+  .order-summary {
+    background: var(--charcoal-mid); border: 1px solid var(--charcoal-border);
+    border-radius: 12px; padding: 16px; margin-bottom: 16px;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13.5px; color: var(--text-secondary); padding: 5px 0;
+  }
+  .summary-row.total { font-size: 16px; font-weight: 700; color: var(--text-primary); border-top: 1px solid var(--charcoal-border); margin-top: 8px; padding-top: 12px; }
+  .summary-row .savings { color: #5bc985; font-size: 12px; }
+
+  .checkout-note {
+    background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 16px;
+    font-size: 12.5px; color: var(--gold-light); line-height: 1.5;
+  }
+
+  .input-group { margin-bottom: 12px; }
+  .input-label { font-size: 11px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+  .input-field {
+    width: 100%; background: var(--charcoal-mid); border: 1px solid var(--charcoal-border);
+    border-radius: 10px; padding: 13px 14px;
+    font-size: 14px; color: var(--text-primary); font-family: 'Inter', sans-serif;
+    outline: none; transition: border-color 0.2s;
+    appearance: none;
+  }
+  .input-field:focus { border-color: var(--gold); }
+  .input-field::placeholder { color: var(--text-muted); }
+
+  .primary-btn {
+    width: 100%; background: var(--deep-red);
+    color: #fff; border: none; border-radius: 100px;
+    padding: 16px; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+  .primary-btn:active { background: var(--red-hover); transform: scale(0.98); }
+  .primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── REWARDS SCREEN ── */
+  .rewards-hero {
+    background: linear-gradient(135deg, var(--charcoal-mid) 0%, #1e1510 100%);
+    border-bottom: 1px solid var(--charcoal-border);
+    padding: 28px 20px 24px;
+  }
+  .rewards-greeting { font-size: 12px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+  .rewards-name { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--cream); margin-bottom: 20px; }
+  .points-card {
+    background: linear-gradient(135deg, var(--deep-red) 0%, #5c0f0f 100%);
+    border-radius: 16px; padding: 20px;
+    position: relative; overflow: hidden;
+  }
+  .points-card::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .points-label { font-size: 11px; color: rgba(255,255,255,0.6); letter-spacing: 0.08em; text-transform: uppercase; }
+  .points-value { font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 700; color: var(--gold); line-height: 1.1; }
+  .points-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  .rewards-content { padding: 20px; }
+  .rewards-section-title { font-size: 12px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; }
+
+  .progress-card {
+    background: var(--charcoal-mid); border: 1px solid var(--charcoal-border);
+    border-radius: 12px; padding: 16px; margin-bottom: 20px;
+  }
+  .progress-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .progress-reward { font-size: 14px; font-weight: 600; }
+  .progress-pts { font-size: 13px; color: var(--gold); font-weight: 700; }
+  .progress-bar-bg { background: var(--charcoal-light); border-radius: 100px; height: 8px; overflow: hidden; }
+  .progress-bar-fill { background: linear-gradient(90deg, var(--deep-red), var(--gold)); border-radius: 100px; height: 100%; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+  .progress-footer { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+
+  .rewards-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .reward-item {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--charcoal-mid); border: 1px solid var(--charcoal-border);
+    border-radius: 12px; padding: 14px;
+  }
+  .reward-icon { font-size: 28px; flex-shrink: 0; }
+  .reward-info { flex: 1; }
+  .reward-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .reward-pts-req { font-size: 12px; color: var(--text-muted); }
+  .reward-status {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    padding: 4px 10px; border-radius: 100px;
+  }
+  .reward-status.locked { background: var(--charcoal-light); color: var(--text-muted); }
+  .reward-status.unlocked { background: rgba(91,201,133,0.15); color: #5bc985; }
+
+  .how-it-works {
+    background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px; padding: 16px;
+  }
+  .how-title { font-size: 13px; font-weight: 600; color: var(--gold); margin-bottom: 12px; }
+  .how-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+  .how-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .how-text { font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; }
+
+  /* ── ACCOUNT SCREEN ── */
+  .account-content { padding: 20px; }
+  .account-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .account-avatar {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--deep-red), #3a0a0a);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: var(--gold);
+    flex-shrink: 0; border: 2px solid var(--gold);
+  }
+  .account-info { flex: 1; }
+  .account-name { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--cream); }
+  .account-email { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .account-since { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .account-stats {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; margin-bottom: 28px;
+  }
+  .stat-card { background: var(--charcoal-mid); border: 1px solid var(--charcoal-border); border-radius: 10px; padding: 12px 8px; text-align: center; }
+  .stat-val { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--gold); }
+  .stat-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .sample-badge {
+    display: inline-block; background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    padding: 2px 8px; border-radius: 4px; text-transform: uppercase; vertical-align: middle; margin-left: 8px;
+  }
+
+  .order-history { margin-bottom: 28px; }
+  .history-title { font-size: 13px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
+  .order-card {
+    background: var(--charcoal-mid); border: 1px solid var(--charcoal-border);
+    border-radius: 12px; padding: 14px; margin-bottom: 8px;
+  }
+  .order-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .order-date { font-size: 12px; color: var(--text-muted); }
+  .order-total-amt { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .order-items-list { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .order-status-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 600;
+    background: rgba(91,201,133,0.15); color: #5bc985; margin-top: 8px;
+  }
+
+  .menu-link-btn {
+    width: 100%; background: var(--charcoal-mid);
+    border: 1.5px solid var(--charcoal-border); border-radius: 12px;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; color: var(--text-primary); cursor: pointer;
+    transition: border-color 0.15s; margin-bottom: 8px; text-align: left;
+  }
+  .menu-link-btn:active { border-color: var(--gold); }
+  .menu-link-chevron { color: var(--text-muted); font-size: 16px; }
+
+  .sign-out-btn {
+    width: 100%; background: transparent;
+    border: 1.5px solid var(--charcoal-border); border-radius: 100px;
+    padding: 13px; font-size: 14px; color: var(--text-muted); cursor: pointer;
+    transition: all 0.15s; margin-top: 8px;
+  }
+  .sign-out-btn:active { border-color: var(--deep-red); color: var(--deep-red); }
+
+  /* ── HOME SCREEN PROMPT ── */
+  .add-home-banner {
+    position: fixed; bottom: calc(64px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+    width: calc(100% - 32px); max-width: 398px;
+    background: var(--charcoal-light); border: 1px solid var(--charcoal-border);
+    border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: flex-start; gap: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    z-index: 190; animation: slideUp 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } }
+  .home-banner-icon { font-size: 28px; flex-shrink: 0; }
+  .home-banner-text { flex: 1; }
+  .home-banner-title { font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+  .home-banner-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+  .home-banner-close {
+    background: none; border: none; color: var(--text-muted);
+    font-size: 18px; cursor: pointer; padding: 0; flex-shrink: 0;
+    line-height: 1; margin-top: -2px;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; top: calc(var(--safe-top) + 80px); left: 50%; transform: translateX(-50%);
+    background: var(--charcoal-light); border: 1px solid var(--charcoal-border);
+    border-radius: 100px; padding: 10px 20px;
+    font-size: 13px; font-weight: 500; color: var(--text-primary);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4); z-index: 300;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── ORDER CONFIRM MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 400; display: flex; align-items: flex-end;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-sheet {
+    width: 100%; max-width: 430px; margin: 0 auto;
+    background: var(--charcoal-mid); border-radius: 20px 20px 0 0;
+    padding: 20px 24px calc(24px + var(--safe-bottom));
+    transform: translateY(100%); transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  .modal-overlay.open .modal-sheet { transform: translateY(0); }
+  .modal-handle { width: 36px; height: 4px; background: var(--charcoal-border); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--cream); margin-bottom: 8px; }
+  .modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+  .modal-confetti { font-size: 40px; text-align: center; margin-bottom: 16px; }
+
+  /* Misc */
+  .divider { height: 1px; background: var(--charcoal-border); margin: 4px 20px; }
+  .spacer { height: calc(64px + var(--safe-bottom) + 16px); }
+
+  .menu-time-note {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0 20px 4px;
+    background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px; padding: 9px 12px;
+    font-size: 12px; color: var(--gold-light);
+  }
+
+  .dinner-badge {
+    display: inline-block; background: rgba(139,26,26,0.3); border: 1px solid rgba(139,26,26,0.5);
+    color: #e87878; font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+    padding: 2px 7px; border-radius: 4px; text-transform: uppercase; margin-left: 8px; vertical-align: middle;
+  }
+
+  select.input-field { cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-brand">
+    <div class="header-name">Hole In The Wall</div>
+    <div class="header-sub">445 E 35th St · Murray Hill</div>
+  </div>
+  <div class="header-rating">
+    <span class="rating-star">★</span>
+    <span class="rating-num">4.8</span>
+    <span class="rating-count">(2,431)</span>
+  </div>
+</header>
+
+<!-- MENU SCREEN -->
+<div class="screen active" id="screen-menu">
+  <div class="direct-banner">
+    <span class="banner-icon">🏷️</span>
+    <span class="banner-text"><strong>Order direct and skip delivery fees.</strong> Lower prices than third-party apps.</span>
+  </div>
+
+  <div class="menu-tabs" id="menuTabs">
+    <button class="menu-tab active" onclick="showCategory('brunch', this)">Brunch</button>
+    <button class="menu-tab" onclick="showCategory('bowls', this)">Bowls</button>
+    <button class="menu-tab" onclick="showCategory('sandos', this)">Sandos</button>
+    <button class="menu-tab" onclick="showCategory('dinner-starters', this)">Starters</button>
+    <button class="menu-tab" onclick="showCategory('dinner-mains', this)">Mains</button>
+    <button class="menu-tab" onclick="showCategory('sweets', this)">Sweets</button>
+    <button class="menu-tab" onclick="showCategory('drinks', this)">Drinks</button>
+  </div>
+
+  <div class="menu-content" id="menuContent">
+
+    <!-- BRUNCH -->
+    <div class="category-section active" id="cat-brunch">
+      <div class="category-label">Brunch</div>
+      <div class="category-desc">Served all day · Australian-inspired, East River views</div>
+      <div class="menu-time-note">☀️ Available daily · Check hours at (646) 858-0401</div>
+      <div class="dish-list" id="list-brunch"></div>
+    </div>
+
+    <!-- BOWLS -->
+    <div class="category-section" id="cat-bowls">
+      <div class="category-label">Bowls</div>
+      <div class="category-desc">Nourishing, built-to-order</div>
+      <div class="dish-list" id="list-bowls"></div>
+    </div>
+
+    <!-- SANDOS -->
+    <div class="category-section" id="cat-sandos">
+      <div class="category-label">Sandos</div>
+      <div class="category-desc">Burgers &amp; handhelds · all served with fries</div>
+      <div class="dish-list" id="list-sandos"></div>
+    </div>
+
+    <!-- DINNER STARTERS -->
+    <div class="category-section" id="cat-dinner-starters">
+      <div class="category-label">For the Table <span class="dinner-badge">Dinner</span></div>
+      <div class="category-desc">Shareable starters · Happy hour Mon–Fri 4–6 pm at select locations</div>
+      <div class="dish-list" id="list-dinner-starters"></div>
+    </div>
+
+    <!-- DINNER MAINS -->
+    <div class="category-section" id="cat-dinner-mains">
+      <div class="category-label">Mains <span class="dinner-badge">Dinner</span></div>
+      <div class="category-desc">Salads · Pasta · Entrees</div>
+      <div class="dish-list" id="list-dinner-mains"></div>
+    </div>
+
+    <!-- SWEETS -->
+    <div class="category-section" id="cat-sweets">
+      <div class="category-label">Sweets</div>
+      <div class="category-desc">The perfect finish</div>
+      <div class="dish-list" id="list-sweets"></div>
+    </div>
+
+    <!-- DRINKS -->
+    <div class="category-section" id="cat-drinks">
+      <div class="category-label">Drinks</div>
+      <div class="category-desc">Specialty coffee · cocktails · wine · more</div>
+      <div class="dish-list" id="list-drinks"></div>
+    </div>
+
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- REWARDS SCREEN -->
+<div class="screen" id="screen-rewards">
+  <div class="rewards-hero">
+    <div class="rewards-greeting">Welcome back, Mate</div>
+    <div class="rewards-name">Alex Johnson</div>
+    <div class="points-card">
+      <div class="points-label">Your Points Balance</div>
+      <div class="points-value" id="pointsDisplay">340</div>
+      <div class="points-sub">Earn 10 pts per $1 spent · Direct orders only</div>
+    </div>
+  </div>
+  <div class="rewards-content">
+    <div class="rewards-section-title">Next Reward</div>
+    <div class="progress-card">
+      <div class="progress-header">
+        <div class="progress-reward">☕ Free Specialty Coffee</div>
+        <div class="progress-pts">340 / 500 pts</div>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill" style="width: 68%"></div>
+      </div>
+      <div class="progress-footer">
+        <span>160 pts to go</span>
+        <span>Roughly $16 away</span>
+      </div>
+    </div>
+
+    <div class="rewards-section-title">All Rewards</div>
+    <div class="rewards-list">
+      <div class="reward-item">
+        <div class="reward-icon">☕</div>
+        <div class="reward-info">
+          <div class="reward-name">Free Coffee</div>
+          <div class="reward-pts-req">500 pts</div>
+        </div>
+        <div class="reward-status locked">160 to go</div>
+      </div>
+      <div class="reward-item">
+        <div class="reward-icon">🥑</div>
+        <div class="reward-info">
+          <div class="reward-name">Free Avocado Toast</div>
+          <div class="reward-pts-req">1,000 pts</div>
+        </div>
+        <div class="reward-status locked">660 to go</div>
+      </div>
+      <div class="reward-item">
+        <div class="reward-icon">🍔</div>
+        <div class="reward-info">
+          <div class="reward-name">Free OG Beef Burger</div>
+          <div class="reward-pts-req">2,000 pts</div>
+        </div>
+        <div class="reward-status locked">1,660 to go</div>
+      </div>
+      <div class="reward-item">
+        <div class="reward-icon">🥩</div>
+        <div class="reward-info">
+          <div class="reward-name">Free Steak Frites</div>
+          <div class="reward-pts-req">3,500 pts</div>
+        </div>
+        <div class="reward-status locked">3,160 to go</div>
+      </div>
+    </div>
+
+    <div class="how-it-works">
+      <div class="how-title">How it works</div>
+      <div class="how-row"><div class="how-icon">💳</div><div class="how-text">Earn <strong style="color:var(--gold)">10 points per $1</strong> on every direct order (app &amp; web)</div></div>
+      <div class="how-row"><div class="how-icon">🚫</div><div class="how-text">Points not earned on third-party delivery apps</div></div>
+      <div class="how-row"><div class="how-icon">🎁</div><div class="how-text">Redeem points at checkout — one reward per order</div></div>
+      <div class="how-row" style="margin:0"><div class="how-icon">⏳</div><div class="how-text">Points expire 12 months after last purchase</div></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- CART SCREEN -->
+<div class="screen" id="screen-cart">
+  <div class="cart-content">
+    <div class="section-title">Your Order</div>
+    <div id="cartBody">
+      <div class="empty-state" id="emptyCart">
+        <div class="empty-icon">🛒</div>
+        <div class="empty-text">Your cart is empty.<br>Add something from the menu.</div>
+        <button class="empty-cta" onclick="navigate('menu')">Browse Menu</button>
+      </div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ACCOUNT SCREEN -->
+<div class="screen" id="screen-account">
+  <div class="account-content">
+    <div class="section-title">Account</div>
+    <div class="account-hero">
+      <div class="account-avatar">A</div>
+      <div class="account-info">
+        <div class="account-name">Alex Johnson</div>
+        <div class="account-email">alex.johnson@email.com</div>
+        <div class="account-since">Member since March 2023</div>
+      </div>
+    </div>
+
+    <div class="account-stats">
+      <div class="stat-card">
+        <div class="stat-val">12</div>
+        <div class="stat-label">Orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">340</div>
+        <div class="stat-label">Points</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">$284</div>
+        <div class="stat-label">Spent</div>
+      </div>
+    </div>
+
+    <div class="order-history">
+      <div class="history-title">Order History <span class="sample-badge">Sample Data</span></div>
+      <div class="order-card">
+        <div class="order-card-header">
+          <div class="order-date">Jun 14, 2026 · 12:34 pm</div>
+          <div class="order-total-amt">$43.50</div>
+        </div>
+        <div class="order-items-list">Pork Benedict · Kimchi Scramble · Flat White · Granola Bowl</div>
+        <div class="order-status-badge">✓ Completed</div>
+      </div>
+      <div class="order-card">
+        <div class="order-card-header">
+          <div class="order-date">May 30, 2026 · 7:58 pm</div>
+          <div class="order-total-amt">$62.00</div>
+        </div>
+        <div class="order-items-list">Steak Frites · Crispy Squid · Spicy Shrimp Vodka Rigatoni · Ice Cream Sandwich</div>
+        <div class="order-status-badge">✓ Completed</div>
+      </div>
+      <div class="order-card">
+        <div class="order-card-header">
+          <div class="order-date">May 8, 2026 · 9:15 am</div>
+          <div class="order-total-amt">$34.00</div>
+        </div>
+        <div class="order-items-list">OG Beef Burger · Truffle Fries · Espresso Martini</div>
+        <div class="order-status-badge">✓ Completed</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 28px;">
+      <div class="history-title" style="margin-bottom: 14px;">Account</div>
+      <button class="menu-link-btn"><span>📍 Saved Addresses</span><span class="menu-link-chevron">›</span></button>
+      <button class="menu-link-btn"><span>💳 Payment Methods</span><span class="menu-link-chevron">›</span></button>
+      <button class="menu-link-btn"><span>🔔 Notifications</span><span class="menu-link-chevron">›</span></button>
+      <button class="menu-link-btn" onclick="window.open('tel:6468580401')"><span>📞 Contact Us · (646) 858-0401</span><span class="menu-link-chevron">›</span></button>
+    </div>
+
+    <button class="sign-out-btn">Sign Out</button>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="navigate('menu')" id="nav-menu">
+    <span class="nav-icon">🍽️</span>
+    <span class="nav-label">Menu</span>
+  </button>
+  <button class="nav-item" onclick="navigate('rewards')" id="nav-rewards">
+    <span class="nav-icon">⭐</span>
+    <span class="nav-label">Rewards</span>
+  </button>
+  <button class="nav-item" onclick="navigate('cart')" id="nav-cart" style="position:relative">
+    <span class="nav-icon">🛒</span>
+    <span class="nav-label">Cart</span>
+    <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+  </button>
+  <button class="nav-item" onclick="navigate('account')" id="nav-account">
+    <span class="nav-icon">👤</span>
+    <span class="nav-label">Account</span>
+  </button>
+</nav>
+
+<!-- ADD TO HOME SCREEN BANNER -->
+<div class="add-home-banner" id="homePrompt">
+  <span class="home-banner-icon">📲</span>
+  <div class="home-banner-text">
+    <div class="home-banner-title">Add to Home Screen</div>
+    <div class="home-banner-desc">Tap Share → "Add to Home Screen" for instant access &amp; exclusive rewards.</div>
+  </div>
+  <button class="home-banner-close" onclick="document.getElementById('homePrompt').style.display='none'">×</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ORDER CONFIRM MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-confetti">🎉</div>
+    <div class="modal-title">Order Placed!</div>
+    <div class="modal-sub">Thanks for ordering direct. Your food is being prepared — we'll send a confirmation shortly.</div>
+    <div style="background:var(--charcoal-light);border:1px solid var(--charcoal-border);border-radius:10px;padding:14px;margin-bottom:20px;">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Estimated pickup time</div>
+      <div style="font-size:22px;font-weight:700;color:var(--gold);font-family:'Playfair Display',serif;">20–25 min</div>
+    </div>
+    <button class="primary-btn" onclick="closeModal()">Back to Menu</button>
+  </div>
+</div>
+
+<script>
+// ── MENU DATA (pulled from holeinthewallnyc.com, June 2026) ──
+const MENU = {
+  brunch: [
+    { id: 1,  name: 'Eggs Your Way',        desc: 'Two eggs your way, sourdough, scallions, butter',                                                                      price: 12.00 },
+    { id: 2,  name: 'Avocado Toast',         desc: 'Sourdough, smashed avocado, marinated feta, watermelon radish, tajin, roasted sunflower seeds, herbs, lemon',         price: 15.50 },
+    { id: 3,  name: 'Kimchi Scramble',       desc: 'Sourdough, scrambled egg, kimchi, marinated feta, scallions, sambal emulsion',                                         price: 20.00 },
+    { id: 4,  name: 'Mushroom Toast',        desc: 'Sourdough, whipped chimichurri ricotta, garlic mushrooms, kale, poached egg, parmesan',                               price: 19.00 },
+    { id: 5,  name: 'Salmon Toast',          desc: 'Dill scallion cream cheese, smoked salmon, pickled onions, capers, poached egg, lemon, sourdough',                    price: 22.00 },
+    { id: 6,  name: 'Pork Benedict',         desc: 'Slow braised pork, poached eggs, hollandaise, red pepper sauce, herb salad, sesame, sourdough',                       price: 22.00 },
+    { id: 7,  name: 'Cheddar Omelet',        desc: 'Cheddar omelet, maple smoked bacon slab, sambal emulsion, herb salad, asian vinaigrette, sourdough',                  price: 20.00 },
+    { id: 8,  name: 'HITW Breakfast Burrito',desc: 'Flour tortilla, sausage, scrambled egg, white cheddar, fries, red peppers, green sauce, miso ranch, herbs',           price: 17.00 },
+    { id: 9,  name: 'Brekkie Roll',          desc: 'Bacon, scrambled egg, white cheddar, hashbrown, special sauce, scallions, brioche bun, fries',                        price: 17.50 },
+    { id: 10, name: 'Dulce de Leche Waffles',desc: 'Toasted sugar waffle, caramel mousse, dulce de leche, banana, honeycomb, freeze dried raspberries',                   price: 18.00 },
+    { id: 11, name: 'Steak + Eggs',          desc: 'Ribeye steak, fried eggs, green velvet sauce, fresh herbs',                                                            price: 28.00 },
+  ],
+  bowls: [
+    { id: 12, name: 'HITW Power Bowl',       desc: 'Quinoa, sautéed mushrooms, roasted yams, grilled broccolini, marinated feta, cilantro, sambal emulsion, toasted seeds', price: 20.00 },
+    { id: 13, name: 'Granola Bowl',          desc: 'Greek yogurt, toasted granola, seasonal berries, passionfruit purée, meringue, freeze dried raspberries',               price: 15.00 },
+    { id: 14, name: 'Green Caesar Salad',    desc: 'Baby gem lettuce, caesar dressing, broccolini, green parmesan, watermelon radish, crispy onions',                       price: 19.00 },
+    { id: 15, name: 'Spicy Shrimp Vodka Rigatoni', desc: 'Pomodoro sauce, double cream, calabrian chili, pangrattato',                                                     price: 22.00 },
+    { id: 16, name: 'Bucatini Carbonara',    desc: 'Smoked pork & charred corn, black pepper, heavy cream, parmesan, parsley, garlic crumb',                               price: 18.00 },
+  ],
+  sandos: [
+    { id: 17, name: 'The OG Beef Burger',    desc: 'Shortrib beef patty, bacon, white cheddar, miso onions, special sauce, brioche bun, fries',                            price: 21.00 },
+    { id: 18, name: 'Cacio e Pepe Smashburger', desc: 'Double stacked short rib beef patties, american cheese, white onion, cacio e pepe sauce, brioche bun, fries',       price: 18.00 },
+    { id: 19, name: 'Crispy Chicken Sando',  desc: 'Fried chicken cutlet, sticky gochujang glaze, gem lettuce, pickles, miso ranch, brioche bun, fries',                   price: 19.00 },
+  ],
+  'dinner-starters': [
+    { id: 20, name: 'Sausage Rolls',         desc: 'Spiced pork, puff pastry, sesame, scallion, sweet chili sauce',                                                        price: 16.00 },
+    { id: 21, name: 'Crispy Squid',          desc: 'Fried calamari, fish sauce caramel, chili, cilantro, scallions, lime',                                                  price: 18.00 },
+    { id: 22, name: 'Peach Habanero Wings',  desc: 'Peach habanero glaze, dill garlic yogurt, scallions, cilantro',                                                        price: 17.00 },
+    { id: 23, name: 'Burrata Toast',         desc: 'Pickled green tomatoes, watermelon radish, fig jam, grilled bread, dill, chili',                                        price: 18.00 },
+    { id: 24, name: 'Brussels Sprouts',      desc: 'Deep fried brussels sprouts, gochujang glaze, parmesan cheese, scallions, crispy onions',                              price: 15.00 },
+    { id: 25, name: 'Truffle Fries',         desc: 'Green parmesan, truffle oil, lemon, herb mayo',                                                                         price: 15.00 },
+  ],
+  'dinner-mains': [
+    { id: 26, name: 'Caesar Salad',          desc: 'Baby gem lettuce, caesar dressing, broccolini, green parmesan, watermelon radish, crispy onions',                      price: 19.00 },
+    { id: 27, name: 'Burrata Salad',         desc: 'Romaine, herbs, corn, green tomatoes, watermelon radish, pepita seeds, lime jalapeño vinaigrette',                      price: 18.00 },
+    { id: 28, name: 'Spicy Shrimp Vodka Rigatoni', desc: 'Pomodoro sauce, double cream, calabrian chili, pangrattato',                                                     price: 22.00 },
+    { id: 29, name: 'Bucatini Carbonara',    desc: 'Smoked pork and charred corn, black pepper, heavy cream, parmesan, parsley, garlic crumb',                             price: 19.00 },
+    { id: 30, name: 'OG Beef Burger',        desc: 'Short rib beef patty, bacon, white cheddar, miso onions, special sauce, brioche bun, fries',                           price: 21.00 },
+    { id: 31, name: 'Cacio e Pepe Smashburger', desc: 'Double stacked short rib beef patties, american cheese, white onion, cacio e pepe sauce, brioche bun, fries',      price: 18.00 },
+    { id: 32, name: 'Pan-Seared Salmon',     desc: 'Salmon fillet, forbidden rice, broccolini, roasted red peppers, green olives, scallions, fish sauce caramel',          price: 28.00 },
+    { id: 33, name: 'Garlic Shrimp Bowl',    desc: 'Garlic shrimp, black rice, kimchi, corn, watermelon radish, green tomatoes, pickled onions, asian vinaigrette, herbs', price: 24.00 },
+    { id: 34, name: 'Steak Frites',          desc: 'Crispy fries, truffled chicken mushroom sauce, onion rings',                                                            price: 34.00 },
+    { id: 35, name: 'Chicken Parm',          desc: 'Crispy fries, crumbed chicken breast, pomodoro sauce, mozzarella cheese, herb salad',                                   price: 26.00 },
+  ],
+  sweets: [
+    { id: 36, name: 'Ice Cream Sandwich',    desc: 'Triple chocolate cookie, vanilla bean ice cream, salted caramel, berries',                                              price: 16.00 },
+    { id: 37, name: 'Red Velvet Lamington',  desc: 'Raspberry purée, strawberries, meringue, chocolate sauce, mint',                                                       price: 15.00 },
+    { id: 38, name: 'Donut Holes',           desc: 'Lime curd, white peach purée, freeze dried raspberries',                                                               price: 14.00 },
+  ],
+  drinks: [
+    { id: 39, name: 'Flat White',            desc: 'Double ristretto, steamed milk — the HITW signature',                                                                  price: 6.00 },
+    { id: 40, name: 'Espresso Martini',      desc: 'Vodka, espresso, coffee liqueur — one of Manhattan\'s best',                                                           price: 17.00 },
+    { id: 41, name: 'Aperol Spritz',         desc: 'Aperol, prosecco, soda, orange — happy hour special 4–6 pm',                                                           price: 13.00 },
+    { id: 42, name: 'Specialty Latte',       desc: 'Ask your server for today\'s seasonal offering',                                                                        price: 7.00 },
+    { id: 43, name: 'Fresh Juice',           desc: 'Ask server for today\'s selection',                                                                                     price: 8.00 },
+    { id: 44, name: 'Wine by the Glass',     desc: 'Curated selection — red, white, or sparkling. Ask server.',                                                             price: 16.00 },
+    { id: 45, name: 'Cocktail of the Day',   desc: 'Seasonal crafted cocktail — ask your server',                                                                           price: 16.00 },
+  ]
+};
+
+// ── STATE ──
+const cart = {}; // { itemId: { item, qty } }
+
+function fmt(n) { return '$' + n.toFixed(2); }
+
+// ── RENDER MENU ──
+function buildMenus() {
+  Object.entries(MENU).forEach(([cat, items]) => {
+    const el = document.getElementById('list-' + cat);
+    if (!el) return;
+    items.forEach(item => {
+      el.appendChild(createDishCard(item));
+    });
+  });
+}
+
+function createDishCard(item) {
+  const div = document.createElement('div');
+  div.className = 'dish-card';
+  div.id = 'card-' + item.id;
+  div.innerHTML = `
+    <div class="dish-info">
+      <div class="dish-name">${item.name}</div>
+      <div class="dish-desc">${item.desc}</div>
+      <div class="dish-price">${fmt(item.price)}</div>
+    </div>
+    <div class="dish-right">
+      <div id="ctrl-${item.id}">
+        <button class="add-btn" onclick="addItem(${item.id})">+</button>
+      </div>
+    </div>`;
+  return div;
+}
+
+function updateItemControl(id) {
+  const qty = cart[id] ? cart[id].qty : 0;
+  const ctrl = document.getElementById('ctrl-' + id);
+  if (!ctrl) return;
+  if (qty === 0) {
+    ctrl.innerHTML = `<button class="add-btn" onclick="addItem(${id})">+</button>`;
+  } else {
+    ctrl.innerHTML = `<div class="qty-control">
+      <button class="qty-btn" onclick="removeItem(${id})">−</button>
+      <span class="qty-num">${qty}</span>
+      <button class="qty-btn" style="background:var(--deep-red);border-color:var(--deep-red)" onclick="addItem(${id})">+</button>
+    </div>`;
+  }
+}
+
+function addItem(id) {
+  // find item
+  let found;
+  for (const items of Object.values(MENU)) {
+    found = items.find(i => i.id === id);
+    if (found) break;
+  }
+  if (!found) return;
+  if (cart[id]) cart[id].qty++;
+  else cart[id] = { item: found, qty: 1 };
+  updateItemControl(id);
+  updateCartBadge();
+  showToast(`${found.name} added ✓`);
+}
+
+function removeItem(id) {
+  if (!cart[id]) return;
+  cart[id].qty--;
+  if (cart[id].qty <= 0) delete cart[id];
+  updateItemControl(id);
+  updateCartBadge();
+  renderCart();
+}
+
+function updateCartBadge() {
+  const total = Object.values(cart).reduce((s, v) => s + v.qty, 0);
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = total;
+  badge.style.display = total > 0 ? 'flex' : 'none';
+}
+
+// ── CART RENDER ──
+function renderCart() {
+  const body = document.getElementById('cartBody');
+  const items = Object.values(cart);
+  if (items.length === 0) {
+    body.innerHTML = `<div class="empty-state" id="emptyCart">
+      <div class="empty-icon">🛒</div>
+      <div class="empty-text">Your cart is empty.<br>Add something from the menu.</div>
+      <button class="empty-cta" onclick="navigate('menu')">Browse Menu</button>
+    </div>`;
+    return;
+  }
+  const subtotal = items.reduce((s, v) => s + v.item.price * v.qty, 0);
+  const tax = subtotal * 0.08875;
+  const total = subtotal + tax;
+  const savings = subtotal * 0.10; // ~10% delivery fee saved
+
+  body.innerHTML = `
+    <div class="cart-items" id="cartItemsList"></div>
+    <div class="checkout-note">
+      🏷️ You're saving approx. <strong>${fmt(savings)}</strong> by ordering direct vs. delivery apps.
+    </div>
+    <div class="order-summary">
+      <div class="summary-row"><span>Subtotal</span><span>${fmt(subtotal)}</span></div>
+      <div class="summary-row"><span>NYC Tax (8.875%)</span><span>${fmt(tax)}</span></div>
+      <div class="summary-row"><span>Delivery fee</span><span class="savings">FREE · Direct order</span></div>
+      <div class="summary-row total"><span>Total</span><span>${fmt(total)}</span></div>
+    </div>
+    <div class="input-group"><label class="input-label">Name</label><input class="input-field" type="text" placeholder="Your name" /></div>
+    <div class="input-group"><label class="input-label">Phone</label><input class="input-field" type="tel" placeholder="(212) 555-0100" /></div>
+    <div class="input-group"><label class="input-label">Pickup or Delivery</label>
+      <select class="input-field">
+        <option>Pickup · 445 E 35th St</option>
+        <option>Delivery (enter address after)</option>
+      </select>
+    </div>
+    <div class="input-group"><label class="input-label">Notes (optional)</label><input class="input-field" type="text" placeholder="Allergies, special requests…" /></div>
+    <div class="input-group"><label class="input-label">Payment</label>
+      <select class="input-field">
+        <option>💳 Credit / Debit Card</option>
+        <option>🍎 Apple Pay</option>
+        <option>📱 Google Pay</option>
+      </select>
+    </div>
+    <button class="primary-btn" onclick="placeOrder()" style="margin-top:4px">Place Order · ${fmt(total)}</button>`;
+
+  const list = document.getElementById('cartItemsList');
+  items.forEach(({ item, qty }) => {
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+    row.innerHTML = `
+      <div class="cart-item-info">
+        <div class="cart-item-name">${qty > 1 ? qty + '× ' : ''}${item.name}</div>
+        <div class="cart-item-price">${fmt(item.price * qty)}</div>
+      </div>
+      <button class="cart-item-remove" onclick="removeItem(${item.id})" title="Remove">×</button>`;
+    list.appendChild(row);
+  });
+}
+
+function placeOrder() {
+  // clear cart
+  Object.keys(cart).forEach(k => delete cart[k]);
+  updateCartBadge();
+  // reset all controls
+  document.querySelectorAll('[id^="ctrl-"]').forEach(el => {
+    const id = parseInt(el.id.replace('ctrl-', ''));
+    el.innerHTML = `<button class="add-btn" onclick="addItem(${id})">+</button>`;
+  });
+  document.getElementById('orderModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('orderModal').classList.remove('open');
+  renderCart();
+  navigate('menu');
+}
+
+// ── NAVIGATION ──
+function navigate(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'cart') renderCart();
+}
+
+// ── MENU CATEGORY TABS ──
+function showCategory(cat, btn) {
+  document.querySelectorAll('.category-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('cat-' + cat).classList.add('active');
+  btn.classList.add('active');
+  btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ── INIT ──
+buildMenus();
+
+// Hide home prompt after 6s
+setTimeout(() => {
+  const p = document.getElementById('homePrompt');
+  if (p) p.style.opacity = '0';
+  setTimeout(() => { if (p) p.style.display = 'none'; }, 400);
+}, 8000);
+</script>
+</body>
+</html>
